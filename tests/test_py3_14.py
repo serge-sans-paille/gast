@@ -44,6 +44,11 @@ template = t"Tasty {food}!"
         tree = gast.parse(code)
         self.assertEqual(gast.unparse(tree).strip(), code)
 
+    def test_template_string_unparse_whitespace(self):
+        code = "template = t'a\\rb\\x0b\\x0cc\\n\\td{food}'"
+        tree = gast.parse(code)
+        self.assertEqual(gast.unparse(tree).strip(), code)
+
 if sys.version_info < (3, 14):
     del Python3_14TestCase
 
