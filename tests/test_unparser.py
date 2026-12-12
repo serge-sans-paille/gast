@@ -25,6 +25,13 @@ class UnparserTestCase(unittest.TestCase):
     def test_BinaryOp(self):
         self.assertUnparse('1 + 3')
 
+    def test_docstring_whitespace(self):
+        self.assertUnparse('"""a\\rb\\x0b\\x0cc\\n\\td"""')
+
+    def test_JoinedStr_whitespace(self):
+        self.assertUnparse('f"\\r{x}"')
+        self.assertUnparse('f"a\\rb\\x0b\\x0cc\\n\\td{x}"')
+
     def test_ast_py(self):
         with open(ast.__file__) as astfd:
             self.assertUnparse(astfd.read(),

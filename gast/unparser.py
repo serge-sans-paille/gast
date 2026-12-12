@@ -52,7 +52,7 @@
 import sys
 from . import *
 from contextlib import contextmanager
-from string import printable
+from string import printable, whitespace
 
 
 class nullcontext(object):
@@ -98,6 +98,10 @@ class _Precedence(object):
 _SINGLE_QUOTES = ("'", '"')
 _MULTI_QUOTES = ('"""', "'''")
 _ALL_QUOTES = _SINGLE_QUOTES + _MULTI_QUOTES
+
+# Unlike str.isprintable(), string.printable includes the whitespace
+# characters other than the space.
+_PRINTABLE = frozenset(printable) - frozenset(whitespace) | {" "}
 
 class _Unparser(NodeVisitor):
     """Methods in this class recursively traverse an AST and
@@ -596,7 +600,7 @@ class _Unparser(NodeVisitor):
             if not escape_special_whitespace and c in "\n\t":
                 return c
             # Always escape backslashes and other non-printable characters
-            if c == "\\" or not all(cc in printable for cc in c):
+            if c == "\\" or not all(cc in _PRINTABLE for cc in c):
                 return c.encode("unicode_escape").decode("ascii")
             return c
 
