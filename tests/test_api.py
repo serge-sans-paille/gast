@@ -233,6 +233,10 @@ def foo(x=1, *args, **kwargs):
         with self.assertRaises(TypeError):
             node1 = gast.Name('id', 'ctx', 'annotation', 'type_comment',
                               'random_field')
+        with self.assertRaises(TypeError):
+            gast.Name('id', load, None, None, id='other')
+        with self.assertRaises(TypeError):
+            gast.Name('id', load, ctx=gast.Store())
         for field in gast.Name._fields:
             self.assertEqual(getattr(node1, field), getattr(node2, field))
 
