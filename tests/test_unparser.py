@@ -61,6 +61,12 @@ class UnparserTestCase(unittest.TestCase):
             self.assertUnparse("f\"hello {val:'format'}\"")
 
 
+    if sys.version_info >= (3, 15):
+
+        def test_DictComp_unpacking(self):
+            self.assertUnparse('{**x for x in y}')
+            self.assertUnparse('{**(x or z) for x in y}')
+
     if sys.version_info >= (3, 10):
 
         def test_MatchMapping(self):

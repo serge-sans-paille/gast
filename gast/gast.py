@@ -444,7 +444,7 @@ if _sys.version_info >= (3, 10):
         ('Set', (list[expr],), ),
         ('ListComp', (expr, list[comprehension]), ),
         ('SetComp', (expr, list[comprehension]), ),
-        ('DictComp', (expr, expr, list[comprehension]), ),
+        ('DictComp', (expr, expr | None, list[comprehension]), ),
         ('GeneratorExp', (expr, list[comprehension]), ),
         ('Await', (expr,), ),
         ('Yield', (expr | None,), ),
