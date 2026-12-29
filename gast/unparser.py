@@ -296,12 +296,17 @@ class _Unparser(NodeVisitor):
             self.write(" := ")
             self.traverse(node.value)
 
+    @staticmethod
+    def _is_lazy(node):
+        # nodes built by hand may leave out the field
+        return getattr(node, "is_lazy", None)
+
     def visit_Import(self, node):
-        self.fill("import ")
+        self.fill("lazy import " if self._is_lazy(node) else "import ")
         self.interleave(lambda: self.write(", "), self.traverse, node.names)
 
     def visit_ImportFrom(self, node):
-        self.fill("from ")
+        self.fill("lazy from " if self._is_lazy(node) else "from ")
         self.write("." * (node.level or 0))
         if node.module:
             self.write(node.module)
