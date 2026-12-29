@@ -31,6 +31,32 @@ def foo(x=1, *args, **kwargs):
         '''
         gast.parse(code)
 
+    def test_parse_deeply_nested(self):
+        # ast.parse accepts this, so the ast <-> gast translation must
+        # not be the limiting factor: it used to raise RecursionError
+        # at a few hundred levels of nesting.
+        depth = 2000
+        code = 'x = ' + '-' * depth + '1'
+        tree = gast.parse(code)
+        self.assertEqual(
+            sum(isinstance(node, gast.UnaryOp) for node in gast.walk(tree)),
+            depth)
+        ast_tree = gast.gast_to_ast(tree)
+        self.assertEqual(
+            sum(isinstance(node, ast.UnaryOp)
+                for node in ast.walk(ast_tree)),
+            depth)
+
+    def test_translate_cyclic_and_shared(self):
+        cyclic = gast.UnaryOp(gast.USub(), None)
+        cyclic.operand = cyclic
+        with self.assertRaises(RecursionError):
+            gast.gast_to_ast(cyclic)
+        shared = gast.Constant(value=1, kind=None)
+        tree = gast.BinOp(shared, gast.Add(), shared)
+        ast_tree = gast.gast_to_ast(tree)
+        self.assertIsNot(ast_tree.left, ast_tree.right)
+
     def test_unparse(self):
         code = 'def foo(x=1): return x'
         self.assertEqual(gast.unparse(gast.parse(code)),
