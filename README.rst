@@ -210,7 +210,7 @@ trade-offs to cope with legacy ASTs.
              | Set(expr* elts)
              | ListComp(expr elt, comprehension* generators)
              | SetComp(expr elt, comprehension* generators)
-             | DictComp(expr key, expr value, comprehension* generators)
+             | DictComp(expr key, expr? value, comprehension* generators)
              | GeneratorExp(expr elt, comprehension* generators)
              -- the grammar constrains where yield expressions can occur
              | Await(expr value)
