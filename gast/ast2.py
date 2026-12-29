@@ -53,6 +53,26 @@ class Ast2ToGAst(AstToGAst):
         new_node.end_lineno = new_node.end_col_offset = None
         return new_node
 
+    def visit_Import(self, node):
+        new_node = gast.Import(
+            self._visit(node.names),
+            0,  # is_lazy
+        )
+        gast.copy_location(new_node, node)
+        new_node.end_lineno = new_node.end_col_offset = None
+        return new_node
+
+    def visit_ImportFrom(self, node):
+        new_node = gast.ImportFrom(
+            self._visit(node.module),
+            self._visit(node.names),
+            self._visit(node.level),
+            0,  # is_lazy
+        )
+        gast.copy_location(new_node, node)
+        new_node.end_lineno = new_node.end_col_offset = None
+        return new_node
+
     def visit_For(self, node):
         new_node = gast.For(
             self._visit(node.target),

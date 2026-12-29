@@ -5,6 +5,24 @@ import sys
 
 
 class Ast3ToGAst(AstToGAst):
+    if sys.version_info.minor < 15:
+
+        def visit_Import(self, node):
+            new_node = gast.Import(
+                self._visit(node.names),
+                0,  # is_lazy
+            )
+            return gast.copy_location(new_node, node)
+
+        def visit_ImportFrom(self, node):
+            new_node = gast.ImportFrom(
+                self._visit(node.module),
+                self._visit(node.names),
+                self._visit(node.level),
+                0,  # is_lazy
+            )
+            return gast.copy_location(new_node, node)
+
     if sys.version_info.minor == 12:
 
         def visit_TypeVar(self, node):

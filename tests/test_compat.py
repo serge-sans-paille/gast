@@ -487,6 +487,15 @@ class CompatTestCase(unittest.TestCase):
                 "type_ignores=[])")
         self.assertEqual(dump(tree), norm)
 
+    def test_Import(self):
+        code = 'import a\nfrom .b import c as d'
+        tree = gast.parse(code)
+        compile(gast.gast_to_ast(tree), '<test>', 'exec')
+        norm = ("Module(body=[Import(names=[alias(name='a', asname=None)], "
+                "is_lazy=0), ImportFrom(module='b', names=[alias(name='c', "
+                "asname='d')], level=1, is_lazy=0)], type_ignores=[])")
+        self.assertEqual(dump(tree), norm)
+
 
 if __name__ == '__main__':
     unittest.main()
