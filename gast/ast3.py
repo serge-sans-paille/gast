@@ -290,7 +290,15 @@ class Ast3ToGAst(AstToGAst):
 
 class GAstToAst3(GAstToAst):
     if sys.version_info.minor == 12:
+        def _reject_default_value(self, node):
+            if getattr(node, 'default_value', None) is not None:
+                raise ValueError(
+                    "cannot translate {}.default_value: type parameter "
+                    "defaults need Python 3.13 or later".
+                    format(type(node).__name__))
+
         def visit_TypeVar(self, node):
+            self._reject_default_value(node)
             new_node = ast.TypeVar(
                 self._visit(node.name),
                 self._visit(node.bound)
@@ -298,12 +306,14 @@ class GAstToAst3(GAstToAst):
             return ast.copy_location(new_node, node)
 
         def visit_TypeVarTuple(self, node):
+            self._reject_default_value(node)
             new_node = ast.TypeVarTuple(
                 self._visit(node.name),
             )
             return ast.copy_location(new_node, node)
 
         def visit_ParamSpec(self, node):
+            self._reject_default_value(node)
             new_node = ast.ParamSpec(
                 self._visit(node.name),
             )

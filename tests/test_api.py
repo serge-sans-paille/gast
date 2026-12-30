@@ -237,6 +237,9 @@ def foo(x=1, *args, **kwargs):
             gast.Name('id', load, None, None, id='other')
         with self.assertRaises(TypeError):
             gast.Name('id', load, ctx=gast.Store())
+        for field in ('_fields', '_attributes', '_field_types'):
+            with self.assertRaises(TypeError):
+                gast.Name('id', load, **{field: ()})
         for field in gast.Name._fields:
             self.assertEqual(getattr(node1, field), getattr(node2, field))
 
@@ -277,6 +280,41 @@ def foo(x=1, *args, **kwargs):
         ast_attr = ast_tree.body[0].value
         self.assertEqual(ast_attr.attr, 'attr')
         self.assertFalse(hasattr(ast_attr, '___pyct_anno'))
+
+    def test_gast_to_ast_unknown_node(self):
+        # Print has no counterpart in the Python 3 ast module, so
+        # translating it used to embed None in the result.
+        if sys.version_info.major != 3:
+            self.skipTest('Print is a Python 2 node')
+        with self.assertRaises(TypeError):
+            gast.gast_to_ast(
+                gast.Print(dest=None, values=[], nl=True))
+
+    def test_ast_to_gast_unknown_node(self):
+        class Unknown(ast.AST):
+            _fields = ('value',)
+
+        with self.assertRaises(TypeError):
+            gast.ast_to_gast(Unknown(value=1))
+
+    def test_gast_to_ast_dropped_field(self):
+        # A field with no counterpart in the target node type must
+        # not be dropped silently when it carries a value, while
+        # empty defaults still translate.
+        if sys.version_info < (3, 12):
+            self.skipTest('type parameters need Python 3.12')
+        tree = gast.parse('def f[T](x): pass')
+        function = tree.body[0]
+        self.assertEqual(len(function.type_params), 1)
+        if sys.version_info < (3, 13):
+            # Python 3.12 ast.TypeVar has no default_value field.
+            function.type_params[0].default_value = gast.Name(
+                id='int', ctx=gast.Load(),
+                annotation=None, type_comment=None)
+            with self.assertRaises(ValueError):
+                gast.gast_to_ast(tree)
+            function.type_params[0].default_value = None
+        gast.gast_to_ast(tree)
 
 
 if __name__ == '__main__':

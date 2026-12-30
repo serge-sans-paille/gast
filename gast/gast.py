@@ -44,6 +44,11 @@ def _make_node(Name, Fields, Attributes, Bases):
                     raise TypeError(
                         "{} got multiple values for argument '{}'".
                         format(Name, field))
+            for field in ('_fields', '_attributes', '_field_types'):
+                if field in kwargs:
+                    raise TypeError(
+                        "{} got an unexpected keyword argument '{}'".
+                        format(Name, field))
             self.__dict__.update(kwargs)
 
     setattr(_sys.modules[__name__],
