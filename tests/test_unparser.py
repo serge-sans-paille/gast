@@ -60,6 +60,11 @@ class UnparserTestCase(unittest.TestCase):
         def test_JoinedStr_format_spec_quotes(self):
             self.assertUnparse("f\"hello {val:'format'}\"")
 
+        def test_JoinedStr_format_spec_whitespace(self):
+            code = "f'{x:a\\rb\\x0b\\x0cc\\n\\td}'"
+            tree = gast.parse(code)
+            self.assertEqual(gast.unparse(tree).strip(), code)
+
 
     if sys.version_info >= (3, 10):
 
@@ -76,6 +81,35 @@ match obj:
     case Point(1, y=2):
         pass
 ''')
+
+        def test_MatchMapping_length_mismatch(self):
+            tree = gast.parse(
+                "match obj:\n    case {'x': 1, 'y': 2}:\n        pass\n")
+            pattern = tree.body[0].cases[0].pattern
+            pattern.patterns = pattern.patterns[:1]
+            with self.assertRaises(ValueError):
+                gast.unparse(tree)
+
+        def test_MatchClass_length_mismatch(self):
+            tree = gast.parse(
+                "match obj:\n    case Point(x=1, y=2):\n        pass\n")
+            pattern = tree.body[0].cases[0].pattern
+            pattern.kwd_patterns = pattern.kwd_patterns[:1]
+            with self.assertRaises(ValueError):
+                gast.unparse(tree)
+
+    def test_type_comment_newline(self):
+        tree = gast.parse('x = 1  # type: int\n', type_comments=True)
+        tree.body[0].type_comment = 'int\nimport os'
+        with self.assertRaises(ValueError):
+            gast.unparse(tree)
+
+    def test_type_ignore_tag_newline(self):
+        tree = gast.parse(
+            'x = 1  # type: ignore[code]\n', type_comments=True)
+        tree.type_ignores[0].tag = '[code]\rimport os'
+        with self.assertRaises(ValueError):
+            gast.unparse(tree)
 
 
 if sys.version_info < (3, 9):
