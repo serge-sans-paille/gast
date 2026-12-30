@@ -231,6 +231,9 @@ class _Unparser(NodeVisitor):
     def get_type_comment(self, node):
         comment = self._type_ignores.get(node.lineno) or node.type_comment
         if comment is not None:
+            if "\n" in comment or "\r" in comment:
+                raise ValueError(
+                    "type comment contains a newline: {!r}".format(comment))
             return " # type: {}".format(comment)
 
     def traverse(self, node):
@@ -706,6 +709,10 @@ class _Unparser(NodeVisitor):
                     value = value.replace("'", "\\'")
                     value = value.replace('"', '\\"')
                 value = value.replace("\n", "\\n")
+                value = value.replace("\r", "\\r")
+                value = value.replace("\t", "\\t")
+                value = value.replace("\x0b", "\\x0b")
+                value = value.replace("\x0c", "\\x0c")
             self.write(value)
         elif isinstance(node, FormattedValue):
             self.visit_FormattedValue(node)
@@ -1160,6 +1167,11 @@ class _Unparser(NodeVisitor):
         self.write("*{}".format(name))
 
     def visit_MatchMapping(self, node):
+        if len(node.keys) != len(node.patterns):
+            raise ValueError(
+                "MatchMapping has {} keys but {} patterns".format(
+                    len(node.keys), len(node.patterns)))
+
         def write_key_pattern_pair(pair):
             k, p = pair
             self.traverse(k)
@@ -1180,6 +1192,11 @@ class _Unparser(NodeVisitor):
                 self.write("**{}".format(rest))
 
     def visit_MatchClass(self, node):
+        if len(node.kwd_attrs) != len(node.kwd_patterns):
+            raise ValueError(
+                "MatchClass has {} keyword attributes but {} "
+                "keyword patterns".format(
+                    len(node.kwd_attrs), len(node.kwd_patterns)))
         self.set_precedence(_Precedence.ATOM, node.cls)
         self.traverse(node.cls)
         with self.delimit("(", ")"):
